@@ -611,6 +611,10 @@ end
 function ACE.CheckGun( gunid )
 
 	local gundata = ACE.Weapons.Guns[ gunid ]
+	if not gundata and ACE.GunScale then
+		-- Parameterized ids ("120mmC@140x55") resolve through the base def.
+		gundata = ACE.GunScale.ResolveDef( gunid )
+	end
 
 	if not gundata then return false end
 
@@ -1061,6 +1065,9 @@ function ACE.GetAmmoGunClass(bdata)
 	if gunClass and gunClass ~= "" then return gunClass end
 
 	local gunData = (bdata.Id and ACE and ACE.Weapons and ACE.Weapons.Guns and ACE.Weapons.Guns[bdata.Id]) or nil
+	if not gunData and bdata.Id and ACE.GunScale then
+		gunData = ACE.GunScale.ResolveDef( bdata.Id )
+	end
 	return gunData and gunData.gunclass or nil
 end
 
@@ -1180,13 +1187,18 @@ function ACE.GetGunConfiguredRps(ent, rofLimit, bdata, crate)
 		roundVolume = 0
 	end
 
-	local fireRateModifier = (tonumber(ent.RoFmod) or 1) * (tonumber(ent.PGRoFmod) or 1)
+	-- Mirror of the gun entity's reload calibration; the points model evaluates
+	-- hypothetical ammo configs here, so both copies must agree (dedup is post-merge).
+	local reloadVolumeScale = 500
+	local reloadVolumeExponent = 0.60
+
+	local fireRateModifier = (tonumber(ent.ClassRofMul) or 1) * (tonumber(ent.SpecRofMul) or 1)
 
 	if ACE.IsEnt(crate) and crate.RoFMul then
 		fireRateModifier = fireRateModifier * (crate.RoFMul + 1)
 	end
 
-	local defaultReloadTime = ((math.max(roundVolume, minRoundVolume) / 500) ^ 0.60) * fireRateModifier
+	local defaultReloadTime = ((math.max(roundVolume, minRoundVolume) / reloadVolumeScale) ^ reloadVolumeExponent) * fireRateModifier
 	local lowestReloadTime = defaultReloadTime
 	local maxRof = tonumber(ent.maxrof) or 0
 	rofLimit = tonumber(rofLimit) or 0
@@ -1294,6 +1306,15 @@ local function resolveWeaponPricingInputs(ent)
 	local round = candidate and candidate.Round
 	local rate = candidate and candidate.Rate or 0
 	local baseRoundCost = round and ACE.Points.BaseRoundCost(round, isRack) or 0
+	-- Cost follows performance: bore length moves penetration through the
+	-- muzzle-velocity law, so a gun's rounds are priced at THIS gun's velocity
+	-- modifier rather than the crate's shared base data. The modifier is
+	-- exactly 1 at pivot length, leaving legacy-spec gun costs unchanged, and
+	-- it is per-gun — one crate feeding guns of different lengths prices each
+	-- by its own performance. Racks have no scalable bore and stay flat.
+	if not isRack then
+		baseRoundCost = baseRoundCost * (tonumber(ent.MuzVelMod) or 1)
+	end
 	local roundScore = baseRoundCost
 	local guidance = isRack and ACE.Points.RackGuidanceMul(round) or 1
 	local points, baseRoundCostPoints, rackRawPoints
