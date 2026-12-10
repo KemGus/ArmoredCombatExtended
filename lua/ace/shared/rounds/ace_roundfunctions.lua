@@ -262,7 +262,7 @@ do
 		Graph:SetVisible( true )
 		Graph:SetTall( 150 )
 		Graph:SetLegendVisible( false )
-		Graph:SetXLabel( "Bore length" )
+		Graph:SetXLabel( "Bore length (menu values at pivot)" )
 		Graph:SetYLabel( "mm RHA" )
 		Graph:SetXFormat( function( L ) return "L/" .. math.Round( L, 1 ) end )
 
@@ -279,7 +279,7 @@ do
 		Graph:SetYRange( 0, PenAtLen( Limits.lenmax ) * 1.08 )
 		Graph:Clear()
 		Graph:PlotFunction( "Penetration", Color( 25, 25, 25 ), PenAtLen, function( P ) return math.Round( P ) .. " mm" end )
-		Graph:PlotLimitLine( "pivot L/" .. math.Round( BaseLen ) .. " (menu values)", true, BaseLen, Color( 230, 0, 0 ) )
+		Graph:PlotLimitLine( "pivot", true, BaseLen, Color( 230, 0, 0 ) )
 
 	end
 
