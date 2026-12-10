@@ -470,13 +470,14 @@ function PANEL:Paint(W, H)
 
 				surface.DrawLine(SX, PY, SX, PY + PH)
 				-- Labels sit right of the line unless that would run past the plot (a redline at
-				-- the right edge); then they go on its left.
+				-- the right edge); then they go on its left. They anchor to the bottom edge:
+				-- the top strip is where curves and tick labels already live.
 				surface.SetFont(Font)
 				local TW = surface.GetTextSize(Line.label or "")
 				if SX + 2 + TW > PX + PW then
-					draw.SimpleText(Line.label, Font, SX - 2, PY + 1, Line.col, TEXT_ALIGN_RIGHT, TEXT_ALIGN_TOP)
+					draw.SimpleText(Line.label, Font, SX - 2, PY + PH - 1, Line.col, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
 				else
-					draw.SimpleText(Line.label, Font, SX + 2, PY + 1, Line.col, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP)
+					draw.SimpleText(Line.label, Font, SX + 2, PY + PH - 1, Line.col, TEXT_ALIGN_LEFT, TEXT_ALIGN_BOTTOM)
 				end
 			end
 		elseif Line.val >= self.MinY and Line.val <= self.MaxY then
