@@ -540,8 +540,7 @@ function ENT:UpdateOverlayText()
 				DisplayData = table.Copy( self.BulletData )
 				DisplayData.MuzzleVel = DisplayData.MuzzleVel * scale
 			end
-			text = text .. "
-" .. RoundData.cratetxt( DisplayData, self )
+			text = text .. "\n" .. RoundData.cratetxt( DisplayData, self )
 		end
 
 		if ACE.Points.RoundFromBullet and ACE.Points.BaseRoundCost then
